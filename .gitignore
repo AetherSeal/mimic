@@ -1,0 +1,60 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# MIMIC - SECURITY NOTICE
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+# ⚠️  NEVER COMMIT THESE FILES - THEY CONTAIN SECRETS!
+#
+# This directory contains sensitive data:
+#   - API keys
+#   - Database with your memory content
+#
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# Mimic data (contains API key!)
+.mimic/
+.mimic/mimic_config.json
+.mimic/mimic.sqlite
+
+# Compiled binary
+bin/
+
+# Agent workspace (project-local config)
+.opencode/
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Go
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Test binary
+test_extraction
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool, specifically when used with LiteIDE
+*.out
+
+# Dependency directories (remove the comment below to include it)
+vendor/
+
+# Go workspace file
+go.work
+
+# Environment files (contain secrets)
+.env
+.env.local
+.env.*.local
+
+# Backup files
+*.bak
+*.backup
