@@ -9,7 +9,7 @@
 # Support for both pre-built binaries (fast) and building from source.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/acqme/mimic/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/AetherSeal/mimic/main/install.sh | bash
 #
 # OS Support: Linux, macOS, Windows (WSL recommended)
 
@@ -37,8 +37,8 @@ log_step() { echo -e "\n${BOLD}▸ $1${NC}"; }
 # Configuration & State
 # ═══════════════════════════════════════════════════════════════════
 
-REPO_URL="https://github.com/acqme/mimic"
-RAW_URL="https://raw.githubusercontent.com/acqme/mimic/main"
+REPO_URL="https://github.com/AetherSeal/mimic"
+RAW_URL="https://raw.githubusercontent.com/AetherSeal/mimic/main"
 MIN_GO_VERSION="1.21"
 
 INSTALL_MODE="global"   # global | local
@@ -119,7 +119,7 @@ install_binary() {
     
     # Get latest release tag from GitHub API
     log_info "Fetching latest release version..."
-    LATEST_TAG=$(curl -s "https://api.github.com/repos/acqme/mimic/releases/latest" | grep -Po '"tag_name": "\K.*?(?=")')
+    LATEST_TAG=$(curl -s "https://api.github.com/repos/AetherSeal/mimic/releases/latest" | grep -Po '"tag_name": "\K.*?(?=")')
     
     if [ -z "$LATEST_TAG" ]; then
         log_warning "Could not fetch latest release. This might be because no releases exist yet."
@@ -137,7 +137,7 @@ install_binary() {
         ARCHIVE_NAME="${FILE_NAME}.zip"
     fi
     
-    DOWNLOAD_URL="https://github.com/acqme/mimic/releases/download/${LATEST_TAG}/${ARCHIVE_NAME}"
+    DOWNLOAD_URL="https://github.com/AetherSeal/mimic/releases/download/${LATEST_TAG}/${ARCHIVE_NAME}"
     
     TEMP_DIR=$(mktemp -d)
     log_info "Downloading from $DOWNLOAD_URL"

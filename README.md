@@ -19,17 +19,14 @@ Mimic is a persistent memory system for AI coding agents that automatically capt
 ### 1. Install
 
 ```bash
-# Clone and install
-git clone https://github.com/aetherseal/mimic
-cd mimic
-./install.sh
+curl -fsSL https://raw.githubusercontent.com/AetherSeal/mimic/main/install.sh | bash
 ```
 
-The installer handles everything:
-- Installs Go if needed
-- Builds Mimic
-- Sets up configuration
-- Optionally configures OpenCode
+The interactive installer handles everything:
+- Prompts for **Global** or **Local** installation
+- Downloads a **Pre-built Binary** (fast) or builds from source
+- Automatically configures your PATH
+- Sets up configuration files
 
 ### 2. Get API Key (free)
 
@@ -61,27 +58,23 @@ Restart OpenCode. Mimic will automatically:
 ### Automatic (Recommended)
 
 ```bash
-./install.sh
+curl -fsSL https://raw.githubusercontent.com/AetherSeal/mimic/main/install.sh | bash
 ```
+*This installer supports Linux, macOS, and Windows (WSL). It will automatically download the correct pre-built binary for your system.*
 
-### Manual
+### Manual / Advanced
+
+If you prefer to build from source manually:
 
 ```bash
 # Install Go 1.21+ (if not installed)
 # https://go.dev/dl/
 
 # Clone and build
-git clone https://github.com/aetherseal/mimic
+git clone https://github.com/AetherSeal/mimic
 cd mimic
 go build -o mimic ./cmd/mimic
-
-# Run setup
-./mimic setup opencode
 ```
-
-### Download Binary
-
-Pre-built binaries coming soon.
 
 ## Configuration
 

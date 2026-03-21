@@ -28,13 +28,9 @@ This adds Mimic to your `~/.config/opencode/opencode.json` (global) or `.opencod
 
 ### Prerequisites
 
-1. Install Mimic binary:
+1. Install Mimic:
    ```bash
-   # From source
-   go build -o bin/mimic ./cmd/mimic
-   
-   # Or add to PATH
-   mv bin/mimic ~/.local/bin/
+   curl -fsSL https://raw.githubusercontent.com/AetherSeal/mimic/main/install.sh | bash
    ```
 
 2. Set your API key:
