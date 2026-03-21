@@ -60,7 +60,7 @@ prompt_options() {
     echo -e "${CYAN}1. Installation Scope${NC}"
     echo "   [G] Global (System-wide, recommended for general use)"
     echo "   [L] Local  (Current directory only, good for testing/project-specific)"
-    read -p "   Choose scope [G/l]: " scope_choice
+    read -p "   Choose scope [G/l]: " scope_choice < /dev/tty
     case "$scope_choice" in
         [Ll]* ) INSTALL_MODE="local";;
         * )     INSTALL_MODE="global";;
@@ -70,7 +70,7 @@ prompt_options() {
     echo -e "\n${CYAN}2. Installation Method${NC}"
     echo "   [B] Pre-built Binary (Fast, no dependencies required)"
     echo "   [S] Build from Source (Advanced, requires Go)"
-    read -p "   Choose method [B/s]: " method_choice
+    read -p "   Choose method [B/s]: " method_choice < /dev/tty
     case "$method_choice" in
         [Ss]* ) BUILD_MODE="source";;
         * )     BUILD_MODE="binary";;
@@ -177,7 +177,7 @@ install_source() {
     # 1. Check Go
     if ! command -v go &> /dev/null; then
         log_warning "Go is not installed."
-        read -p "   Would you like me to install Go automatically? [Y/n]: " install_go_choice
+        read -p "   Would you like me to install Go automatically? [Y/n]: " install_go_choice < /dev/tty
         if [[ "$install_go_choice" =~ ^[Nn]$ ]]; then
             log_error "Go is required to build from source. Aborting."
             exit 1
@@ -278,7 +278,7 @@ manage_path() {
     # Check if ~/.local/bin is in PATH
     if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
         log_warning "$BIN_DIR is not in your PATH."
-        read -p "   Would you like me to automatically add it to your shell profile? [Y/n]: " add_path_choice
+        read -p "   Would you like me to automatically add it to your shell profile? [Y/n]: " add_path_choice < /dev/tty
         
         if [[ ! "$add_path_choice" =~ ^[Nn]$ ]]; then
             SHELL_RC=""
