@@ -326,7 +326,31 @@ main() {
     echo -e "${GREEN}║                    Installation Complete!                        ║${NC}"
     echo -e "${GREEN}╚════════════════════════════════════════════════════════════════╝${NC}\n"
     
-    echo -e "${BOLD}Next Steps:${NC}"
+    echo -e "\n${CYAN}3. AI Agent Integration${NC}"
+    echo "   Would you like to auto-configure Mimic for your AI agent?"
+    echo "   [O] OpenCode"
+    echo "   [C] Claude Code"
+    echo "   [S] Skip (I'll do it later)"
+    read -p "   Choose agent [O/c/s]: " agent_choice < /dev/tty
+    
+    if [[ ! "$agent_choice" =~ ^[Ss]$ ]]; then
+        echo ""
+        if [ "$INSTALL_MODE" = "global" ]; then
+            if [[ "$agent_choice" =~ ^[Cc]$ ]]; then
+                "$BIN_DIR/mimic" setup claude-code --global
+            else
+                "$BIN_DIR/mimic" setup opencode --global
+            fi
+        else
+            if [[ "$agent_choice" =~ ^[Cc]$ ]]; then
+                "$BIN_DIR/mimic" setup claude-code --local
+            else
+                "$BIN_DIR/mimic" setup opencode --local
+            fi
+        fi
+    fi
+    
+    echo -e "\n${BOLD}Next Steps:${NC}"
     echo "1. Get your free Groq API key: https://console.groq.com/keys"
     echo "2. Edit your config file: ${CYAN}nano $CONFIG_DIR/mimic_config.json${NC}"
     echo "3. Replace 'YOUR_API_KEY_HERE' with your actual key"

@@ -48,29 +48,23 @@ type SetupConfig struct {
 }
 
 func DetectBinaryPath() string {
+	execPath, err := os.Executable()
+	if err == nil {
+		// Try to evaluate symlinks to get the real path
+		realPath, err := filepath.EvalSymlinks(execPath)
+		if err == nil {
+			return realPath
+		}
+		return execPath
+	}
+
 	execName := "mimic"
 	if runtime.GOOS == "windows" {
 		execName = "mimic.exe"
 	}
-
+	
 	if path, err := exec.LookPath(execName); err == nil {
 		return path
-	}
-
-	if path, err := exec.LookPath("./bin/mimic"); err == nil {
-		return path
-	}
-
-	homeDir, _ := os.UserHomeDir()
-	localBin := filepath.Join(homeDir, ".local", "bin", execName)
-	if _, err := os.Stat(localBin); err == nil {
-		return localBin
-	}
-
-	cwd, _ := os.Getwd()
-	binPath := filepath.Join(cwd, "bin", execName)
-	if _, err := os.Stat(binPath); err == nil {
-		return binPath
 	}
 
 	return execName
