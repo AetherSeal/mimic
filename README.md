@@ -19,7 +19,7 @@ Mimic is a persistent memory system for AI coding agents that automatically capt
 ### 1. Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/AetherSeal/mimic/master/install.sh | bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/AetherSeal/mimic/master/install.sh)"
 ```
 
 The interactive installer handles everything:
@@ -58,7 +58,7 @@ Restart OpenCode. Mimic will automatically:
 ### Automatic (Recommended)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/AetherSeal/mimic/master/install.sh | bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/AetherSeal/mimic/master/install.sh)"
 ```
 *This installer supports Linux, macOS, and Windows (WSL). It will automatically download the correct pre-built binary for your system.*
 
