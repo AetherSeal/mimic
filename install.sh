@@ -119,7 +119,7 @@ install_binary() {
     
     # Get latest release tag from GitHub API
     log_info "Fetching latest release version..."
-    LATEST_TAG=$(curl -s "https://api.github.com/repos/AetherSeal/mimic/releases/latest" | grep -Po '"tag_name": "\K.*?(?=")' || true)
+    LATEST_TAG=$(curl -s "https://api.github.com/repos/AetherSeal/mimic/releases/latest" | grep -o '"tag_name": "[^"]*"' | cut -d'"' -f4 | head -n 1 || true)
     
     if [ -z "$LATEST_TAG" ]; then
         log_warning "Could not fetch latest release. This might be because no releases exist yet."
