@@ -81,17 +81,65 @@ func promptUser(question string) bool {
 	return answer == "" || answer == "y" || answer == "yes"
 }
 
-func appendInstructions(config map[string]interface{}) {
+func appendClaudeInstructions(config map[string]interface{}) {
 	current, _ := config["customInstructions"].(string)
 	if !strings.Contains(current, "MANDATORY MEMORY PROTOCOL") {
 		if current != "" {
 			current += "\n\n"
 		}
 		config["customInstructions"] = current + strings.TrimSpace(memoryProtocol)
-		fmt.Println("Added Mandatory Memory Protocol to custom instructions.")
+		fmt.Println("Added Mandatory Memory Protocol to Claude Code custom instructions.")
 	} else {
-		fmt.Println("Mandatory Memory Protocol is already present in custom instructions.")
+		fmt.Println("Mandatory Memory Protocol is already present in Claude Code custom instructions.")
 	}
+}
+
+func appendOpenCodeInstructions(config map[string]interface{}, scope Scope) error {
+	var mimicDir string
+	if scope == ScopeGlobal {
+		homeDir, _ := os.UserHomeDir()
+		mimicDir = filepath.Join(homeDir, ".mimic")
+	} else {
+		cwd, _ := os.Getwd()
+		mimicDir = filepath.Join(cwd, ".mimic")
+	}
+
+	if err := os.MkdirAll(mimicDir, 0755); err != nil {
+		return fmt.Errorf("failed to create .mimic directory: %w", err)
+	}
+
+	instructionsPath := filepath.Join(mimicDir, "mimic-instructions.md")
+	
+	// Write the protocol to the file
+	err := os.WriteFile(instructionsPath, []byte(strings.TrimSpace(memoryProtocol)), 0644)
+	if err != nil {
+		return fmt.Errorf("failed to write instructions file: %w", err)
+	}
+
+	// Read existing instructions array
+	var instructions []interface{}
+	if existing, ok := config["instructions"].([]interface{}); ok {
+		instructions = existing
+	}
+
+	// Check if it's already in the array
+	alreadyExists := false
+	for _, inst := range instructions {
+		if str, ok := inst.(string); ok && str == instructionsPath {
+			alreadyExists = true
+			break
+		}
+	}
+
+	if !alreadyExists {
+		instructions = append(instructions, instructionsPath)
+		config["instructions"] = instructions
+		fmt.Printf("Added %s to OpenCode instructions array.\n", instructionsPath)
+	} else {
+		fmt.Println("Mandatory Memory Protocol is already linked in OpenCode instructions.")
+	}
+
+	return nil
 }
 
 func SetupOpenCode(cfg SetupConfig) error {
@@ -139,12 +187,14 @@ func SetupOpenCode(cfg SetupConfig) error {
 			},
 		}
 		if addProtocol {
-			appendInstructions(newConfig)
+			if err := appendOpenCodeInstructions(newConfig, cfg.Scope); err != nil {
+				return err
+			}
 		}
 		return writeConfigFile(configPath, newConfig)
 	}
 
-	return addMCPToExistingConfig(configPath, "mimic", mcpConfig, addProtocol)
+	return addMCPToExistingConfig(configPath, "mimic", mcpConfig, addProtocol, cfg.Scope)
 }
 
 func SetupClaudeCode(cfg SetupConfig) error {
@@ -190,7 +240,7 @@ func SetupClaudeCode(cfg SetupConfig) error {
 			},
 		}
 		if addProtocol {
-			appendInstructions(newConfig)
+			appendClaudeInstructions(newConfig)
 		}
 		return writeConfigFile(configPath, newConfig)
 	}
@@ -242,7 +292,7 @@ func writeConfigFile(path string, config map[string]interface{}) error {
 	return nil
 }
 
-func addMCPToExistingConfig(path, name string, mcpConfig map[string]interface{}, addProtocol bool) error {
+func addMCPToExistingConfig(path, name string, mcpConfig map[string]interface{}, addProtocol bool, scope Scope) error {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return fmt.Errorf("failed to read config: %w", err)
@@ -278,7 +328,9 @@ func addMCPToExistingConfig(path, name string, mcpConfig map[string]interface{},
 	config["mcp"] = mcp
 
 	if addProtocol {
-		appendInstructions(config)
+		if err := appendOpenCodeInstructions(config, scope); err != nil {
+			return err
+		}
 	}
 
 	output, err := json.MarshalIndent(config, "", "  ")
@@ -326,7 +378,7 @@ func addMCPServerToClaude(path, name string, mcpConfig map[string]interface{}, a
 	config["mcpServers"] = mcpServers
 
 	if addProtocol {
-		appendInstructions(config)
+		appendClaudeInstructions(config)
 	}
 
 	output, err := json.MarshalIndent(config, "", "  ")
