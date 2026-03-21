@@ -1,6 +1,7 @@
 package setup
 
 import (
+	"bufio"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -9,6 +10,29 @@ import (
 	"runtime"
 	"strings"
 )
+
+const memoryProtocol = `
+# MANDATORY MEMORY PROTOCOL
+You have access to Mimic, a persistent memory system. You MUST follow these rules:
+
+1. **SESSION START (MANDATORY)**
+   Call mimic_context FIRST before doing any work to load recent memories and avoid working blind.
+
+2. **DURING SESSION**
+   Call mimic_save after:
+   - Bug fixes (especially non-obvious ones)
+   - Architecture or configuration decisions
+   - Pattern discoveries or refactoring
+   *Tip: Use the topic_key parameter to track evolving topics. Same key updates existing memory instead of creating new.*
+
+3. **PAST WORK**
+   Call mimic_search whenever the user asks about past work, previous decisions, or context.
+
+4. **SESSION END (MANDATORY)**
+   Call mimic_save_session BEFORE ending. This preserves progress between sessions.
+
+**CRITICAL:** Without saving to Mimic, all progress is lost at session end. The next session starts blind.
+`
 
 type Scope string
 
@@ -52,6 +76,30 @@ func DetectBinaryPath() string {
 	return execName
 }
 
+func promptUser(question string) bool {
+	fmt.Print(question + " [Y/n]: ")
+	reader := bufio.NewReader(os.Stdin)
+	answer, err := reader.ReadString('\n')
+	if err != nil {
+		return true // Default to true if stdin is closed or error
+	}
+	answer = strings.TrimSpace(strings.ToLower(answer))
+	return answer == "" || answer == "y" || answer == "yes"
+}
+
+func appendInstructions(config map[string]interface{}) {
+	current, _ := config["customInstructions"].(string)
+	if !strings.Contains(current, "MANDATORY MEMORY PROTOCOL") {
+		if current != "" {
+			current += "\n\n"
+		}
+		config["customInstructions"] = current + strings.TrimSpace(memoryProtocol)
+		fmt.Println("Added Mandatory Memory Protocol to custom instructions.")
+	} else {
+		fmt.Println("Mandatory Memory Protocol is already present in custom instructions.")
+	}
+}
+
 func SetupOpenCode(cfg SetupConfig) error {
 	binaryPath := cfg.BinaryPath
 	if binaryPath == "" {
@@ -82,22 +130,27 @@ func SetupOpenCode(cfg SetupConfig) error {
 	}
 
 	mcpConfig := map[string]interface{}{
-		"mimic": map[string]interface{}{
-			"type":    "local",
-			"command": []string{binaryPath},
-			"enabled": true,
-		},
+		"type":    "local",
+		"command": []string{binaryPath},
+		"enabled": true,
 	}
+
+	addProtocol := promptUser("Would you like to add the Mandatory Memory Protocol to your agent's custom instructions?")
 
 	if _, err := os.Stat(configPath); os.IsNotExist(err) {
 		newConfig := map[string]interface{}{
 			"$schema": "https://opencode.ai/config.json",
-			"mcp":     mcpConfig,
+			"mcp": map[string]interface{}{
+				"mimic": mcpConfig,
+			},
+		}
+		if addProtocol {
+			appendInstructions(newConfig)
 		}
 		return writeConfigFile(configPath, newConfig)
 	}
 
-	return addMCPToExistingConfig(configPath, "mimic", mcpConfig)
+	return addMCPToExistingConfig(configPath, "mimic", mcpConfig, addProtocol)
 }
 
 func SetupClaudeCode(cfg SetupConfig) error {
@@ -134,16 +187,21 @@ func SetupClaudeCode(cfg SetupConfig) error {
 		"args":    []string{"mcp"},
 	}
 
+	addProtocol := promptUser("Would you like to add the Mandatory Memory Protocol to your agent's custom instructions?")
+
 	if _, err := os.Stat(configPath); os.IsNotExist(err) {
 		newConfig := map[string]interface{}{
 			"mcpServers": map[string]interface{}{
 				"mimic": mcpConfig,
 			},
 		}
+		if addProtocol {
+			appendInstructions(newConfig)
+		}
 		return writeConfigFile(configPath, newConfig)
 	}
 
-	return addMCPServerToClaude(configPath, "mimic", mcpConfig)
+	return addMCPServerToClaude(configPath, "mimic", mcpConfig, addProtocol)
 }
 
 func GetVSCodeInstructions(binaryPath string) string {
@@ -167,12 +225,12 @@ Add to your .vscode/mcp.json (project-level):
       "args": ["mcp"]
     }
   }
- }
+}
 
 For user-level config (all projects), use:
 - macOS: ~/Library/Application Support/Code/User/mcp.json
 - Linux: ~/.config/Code/User/mcp.json
-- Windows: %%APPDATA%%\\Code\\User\\mcp.json
+- Windows: %%APPDATA%%\Code\User\mcp.json
 `, execName)
 }
 
@@ -190,7 +248,7 @@ func writeConfigFile(path string, config map[string]interface{}) error {
 	return nil
 }
 
-func addMCPToExistingConfig(path, name string, mcpConfig map[string]interface{}) error {
+func addMCPToExistingConfig(path, name string, mcpConfig map[string]interface{}, addProtocol bool) error {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return fmt.Errorf("failed to read config: %w", err)
@@ -225,6 +283,10 @@ func addMCPToExistingConfig(path, name string, mcpConfig map[string]interface{})
 	mcp[name] = mcpConfig
 	config["mcp"] = mcp
 
+	if addProtocol {
+		appendInstructions(config)
+	}
+
 	output, err := json.MarshalIndent(config, "", "  ")
 	if err != nil {
 		return fmt.Errorf("failed to marshal updated config: %w", err)
@@ -238,7 +300,7 @@ func addMCPToExistingConfig(path, name string, mcpConfig map[string]interface{})
 	return nil
 }
 
-func addMCPServerToClaude(path, name string, mcpConfig map[string]interface{}) error {
+func addMCPServerToClaude(path, name string, mcpConfig map[string]interface{}, addProtocol bool) error {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return fmt.Errorf("failed to read config: %w", err)
@@ -268,6 +330,10 @@ func addMCPServerToClaude(path, name string, mcpConfig map[string]interface{}) e
 
 	mcpServers[name] = mcpConfig
 	config["mcpServers"] = mcpServers
+
+	if addProtocol {
+		appendInstructions(config)
+	}
 
 	output, err := json.MarshalIndent(config, "", "  ")
 	if err != nil {

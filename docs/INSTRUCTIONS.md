@@ -1,142 +1,49 @@
 # Mimic Instructions for AI Agents
 
-Copy the relevant section below for your agent's system prompt or configuration.
+You can use the automated installer to inject these instructions:
+`mimic setup opencode` or `mimic setup claude-code`
+
+If you prefer to configure your agents manually, copy the relevant section below for your agent's system prompt or configuration.
 
 ---
 
-## Full Instructions
+## Mandatory Memory Protocol (Recommended)
 
-For agents that support persistent system prompts:
+For agents that support persistent system prompts (like OpenCode's `customInstructions` or Claude Code's `customInstructions`), copy and paste this exact text:
 
-```
-## Mimic Memory
+```markdown
+# MANDATORY MEMORY PROTOCOL
+You have access to Mimic, a persistent memory system. You MUST follow these rules:
 
-You have access to Mimic persistent memory via MCP tools.
+1. **SESSION START (MANDATORY)**
+   Call mimic_context FIRST before doing any work to load recent memories and avoid working blind.
 
-### Available Tools
-- `mimic_save_context` — Save technical decisions, bug fixes, patterns, configurations
-- `mimic_save_session_summary` — Save end-of-session summaries
-- `mimic_search_memory` — Search memories with natural language
-- `mimic_context` — Get recent memories (useful at session start)
-- `mimic_update` — Update memory importance, tags, or content
-- `mimic_get` — Retrieve a specific memory by ID
-- `mimic_delete_memory` — Soft-delete mistaken memories
+2. **DURING SESSION**
+   Call mimic_save after:
+   - Bug fixes (especially non-obvious ones)
+   - Architecture or configuration decisions
+   - Pattern discoveries or refactoring
+   *Tip: Use the topic_key parameter to track evolving topics. Same key updates existing memory instead of creating new.*
 
-### When to Save
-Save proactively after:
-- Architecture decisions
-- Bug fixes (especially non-obvious ones)
-- Pattern discoveries
-- Configuration changes
-- Important refactoring
+3. **PAST WORK**
+   Call mimic_search whenever the user asks about past work, previous decisions, or context.
 
-### Session Start
-Call `mimic_context` to see recent work and recover context.
+4. **SESSION END (MANDATORY)**
+   Call mimic_save_session BEFORE ending. This preserves progress between sessions.
 
-### Session End
-Call `mimic_save_session_summary` with goals, accomplishments, and next steps.
-
-### Compaction Recovery
-After context resets or compaction, call `mimic_context` to recover session state.
+**CRITICAL:** Without saving to Mimic, all progress is lost at session end. The next session starts blind.
 ```
 
 ---
 
 ## Compact Instructions
 
-For agents with limited prompt space:
+For agents with extremely limited prompt space (e.g., small `.cursorrules` files):
 
-```
-## Memory
-Use Mimic MCP tools to save important decisions/bug fixes with mimic_save_context.
-Call mimic_context at session start. Search with mimic_search_memory when needed.
-Save session summaries before ending.
-```
-
----
-
-## OpenCode Configuration
-
-Add to your `opencode.json` MCP section:
-
-```jsonc
-{
-  "mcp": {
-    "mimic": {
-      "type": "local",
-      "command": ["mimic"],
-      "enabled": true
-    }
-  }
-}
-```
-
-Add to system prompt section or instructions:
-
-```
-## Memory
-You have access to Mimic persistent memory.
-- mimic_save_context: Save decisions, fixes, patterns
-- mimic_search_memory: Find past context
-- mimic_context: Recent memories at start
-Save proactively. Call mimic_context after compaction.
-```
-
----
-
-## Claude Code Configuration
-
-Add to `.claude/settings.json`:
-
-```json
-{
-  "mcpServers": {
-    "mimic": {
-      "command": "mimic",
-      "args": ["mcp"]
-    }
-  }
-}
-```
-
-Add to `CLAUDE.md`:
-
-```
-## Memory
-You have Mimic persistent memory via MCP tools.
-- mimic_save_context: Save decisions/fixes
-- mimic_search_memory: Find past context  
-- mimic_context: Recent memories
-Save proactively. Call mimic_context after compaction.
-```
-
----
-
-## VS Code / Copilot
-
-Create a prompt file and add to your agent instructions:
-
-**File:** `mimic-memory.md`
-
-```
-## Mimic Memory
-Save important decisions, bug fixes, and patterns with mimic_save_context.
-Call mimic_context at session start for recent context.
-Search with mimic_search_memory when relevant work is mentioned.
-Save session summaries at the end of significant sessions.
-```
-
----
-
-## Cursor / Windsurf
-
-Add to `.cursorrules` or `.windsurfrules`:
-
-```
-## Memory
-You have access to Mimic persistent memory.
-- mimic_save_context: Save decisions, fixes, patterns
-- mimic_search_memory: Find past context
-- mimic_context: Recent memories
-Save proactively after significant work.
+```markdown
+# Mimic Memory Protocol
+- **Start:** Call `mimic_context` to load history.
+- **During:** Call `mimic_save` for bugfixes, decisions, & refactors.
+- **End:** Call `mimic_save_session` to prevent progress loss.
+FAILURE TO SAVE = LOST PROGRESS
 ```
