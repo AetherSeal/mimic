@@ -30,7 +30,7 @@ This adds Mimic to your `~/.config/opencode/opencode.json` (global) or `.opencod
 
 1. Install Mimic:
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/AetherSeal/mimic/main/install.sh | bash
+   curl -fsSL https://raw.githubusercontent.com/AetherSeal/mimic/master/install.sh | bash
    ```
 
 2. Set your API key:

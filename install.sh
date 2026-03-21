@@ -9,7 +9,7 @@
 # Support for both pre-built binaries (fast) and building from source.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/AetherSeal/mimic/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/AetherSeal/mimic/master/install.sh | bash
 #
 # OS Support: Linux, macOS, Windows (WSL recommended)
 
@@ -38,7 +38,7 @@ log_step() { echo -e "\n${BOLD}▸ $1${NC}"; }
 # ═══════════════════════════════════════════════════════════════════
 
 REPO_URL="https://github.com/AetherSeal/mimic"
-RAW_URL="https://raw.githubusercontent.com/AetherSeal/mimic/main"
+RAW_URL="https://raw.githubusercontent.com/AetherSeal/mimic/master"
 MIN_GO_VERSION="1.21"
 
 INSTALL_MODE="global"   # global | local
